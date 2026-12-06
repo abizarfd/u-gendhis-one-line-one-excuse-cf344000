@@ -46,7 +46,27 @@ function validateEntry(text: string): string[] {
   return problems;
 }
 
+function printAudit(cands: Candidate[]): void {
+  const ranked = [...cands].sort((a, b) => b.wins - a.wins);
+  console.log("A/B pairwise (judge brief: funniest + most believable excuse)");
+  console.log("V1 vs V2: V1 wins — inverted blame (bug filed against the studio)");
+  console.log("V1 vs V3: V1 wins — fresher reframe, two moves instead of three beats");
+  console.log("V2 vs V3: V2 wins — one image, one demand; V3 dilutes across three beats");
+  for (const cand of ranked) {
+    console.log(`${cand.label}: ${cand.wins} win(s), ${cand.text.length} chars — ${cand.text}`);
+  }
+  console.log(`winner: ${ranked[0].label}`);
+}
+
 function main(): void {
+  if (process.argv.includes("--audit")) {
+    printAudit(CANDIDATES);
+    return;
+  }
+  if (process.argv.includes("--list")) {
+    for (const cand of CANDIDATES) console.log(`${cand.label}: ${cand.text}`);
+    return;
+  }
   const winner = pickWinner(CANDIDATES);
   const problems = validateEntry(winner.text);
   if (problems.length > 0) {
